@@ -51,45 +51,43 @@ public class AddEditController {
 
 
 
-//    @RequestMapping("editStudioProfile")
-//    public String editStudioProfileForm(@RequestParam Integer id, Model model) {
-//        Studio foundStudio = findStudio(id);
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        StudioProfile profile = foundStudio.getProfile();
-//        if(profile == null){
-//            model.addAttribute("profile",new StudioProfile());
-//        } else {
-//            model.addAttribute("profile", profile);
-//        }
-//        model.addAttribute("studio", id);
-//        return "forms/editStudioProfile";
-//    }
+    @RequestMapping("editStudioProfile")
+    public String editStudioProfileForm(@RequestParam Integer id, Model model) {
+        Optional<Studio> foundStudio = studio_repo.findById(id);
+        if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
 
-//    @RequestMapping("editedStudioProfile")
-//    public String submittedProfileEditForm(@RequestParam Integer id, @ModelAttribute StudioProfile profile, Model model) {
-//        Studio foundStudio = findStudio(id);
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        if(foundStudio.getProfile() == null){
-////            profile.setId(GameStudioApplication.studioprofileList.size()+1);
-//            foundStudio.setProfile(profile);
-////            GameStudioApplication.studioprofileList.add(profile);
-//        } else {
-////            GameStudioApplication.studioprofileList.remove(foundStudio.getProfile());
-////            GameStudioApplication.studioprofileList.add(profile);
-//            foundStudio.getProfile().setBio(profile.getBio());
-//            foundStudio.getProfile().setSocialMediaHandle(profile.getSocialMediaHandle());
-//            foundStudio.getProfile().setWebsite(profile.getWebsite());
-//        }
-//
-//        model.addAttribute("studio", foundStudio);
-//        return "redirect:/studio?id=" + id;
-//    }
+        StudioProfile profile = foundStudio.get().getProfile();
+        if(profile == null){
+            model.addAttribute("profile",new StudioProfile());
+        } else {
+            model.addAttribute("profile", profile);
+        }
+        model.addAttribute("studio", id);
+        return "forms/editStudioProfile";
+    }
+
+    @RequestMapping("editedStudioProfile")
+    public String submittedProfileEditForm(@RequestParam Integer id, @ModelAttribute StudioProfile profile, Model model) {
+        Optional<Studio> foundStudio = studio_repo.findById(id);
+        if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        if(foundStudio.get().getProfile() == null){
+            foundStudio.get().setProfile(profile);
+//            GameStudioApplication.studioprofileList.add(profile);
+            studio_repo.save(foundStudio.get());
+        } else {
+            foundStudio.get().getProfile().setBio(profile.getBio());
+            foundStudio.get().getProfile().setSocialMediaHandle(profile.getSocialMediaHandle());
+            foundStudio.get().getProfile().setWebsite(profile.getWebsite());
+        }
+
+        model.addAttribute("studio", foundStudio);
+        return "redirect:/studio?id=" + id;
+    }
 
 
 //    @RequestMapping("newGame")
