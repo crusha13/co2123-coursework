@@ -1,8 +1,6 @@
 package co2123.gamestudio.model;
 
 import jakarta.persistence.*;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -19,7 +17,7 @@ public class Studio {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn
     private StudioProfile profile;
-    @OneToMany(mappedBy = "studio")
+    @OneToMany(mappedBy = "studio", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<Screenshot> screenshots;
     @OneToMany(mappedBy = "studio", cascade = CascadeType.REMOVE)
     private List<Award> awards;

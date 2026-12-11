@@ -6,11 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 @SpringBootApplication
 public class GameStudioApplication implements CommandLineRunner {
@@ -40,7 +37,6 @@ public class GameStudioApplication implements CommandLineRunner {
         profile.setBio("An independent studio creating imaginative puzzle and strategy games.");
         profile.setSocialMediaHandle("@pixelforgegames");
         profile.setWebsite("http://pixelforge.fakewebsite.com");
-//        studioprofileList.add(profile);
 
         //Creating 1 Studio
         Studio studio = new Studio();
@@ -55,9 +51,6 @@ public class GameStudioApplication implements CommandLineRunner {
 
         Genre adventure = new Genre();
         adventure.setName("Adventure");
-
-//        genreList.add(strategy);
-//        genreList.add(adventure);
 
         genre_repo.save(strategy);
         genre_repo.save(adventure);
@@ -114,9 +107,6 @@ public class GameStudioApplication implements CommandLineRunner {
         funkyAdventureScreenshot.setDescription("Dr. Funky poses.");
         funkyAdventureScreenshot.setStudio(studio);
 
-//        screenshotList.add(sillyChessScreenshot);
-//        screenshotList.add(funkyAdventureScreenshot);
-
         screenshot_repo.save(sillyChessScreenshot);
         screenshot_repo.save(funkyAdventureScreenshot);
 
@@ -131,18 +121,14 @@ public class GameStudioApplication implements CommandLineRunner {
         award2.setYear(2024);
         award2.setStudio(studio);
 
-//        awardList.add(award1);
-//        awardList.add(award2);
         award_repo.save(award1);
         award_repo.save(award2);
-
 
         //Creating another studio to populate the database
         StudioProfile profile2 = new StudioProfile();
         profile2.setBio("A Leicester-based studio creating accessible games inspired by local stories.");
         profile2.setSocialMediaHandle("@foxglovegames");
         profile2.setWebsite("http://foxglovegames.fakewebsite.com");
-//        studioprofileList.add(profile2);
 
         Studio studio2 = new Studio();
         studio2.setName("Foxglove Games");
@@ -157,8 +143,6 @@ public class GameStudioApplication implements CommandLineRunner {
         Genre educational = new Genre();
         educational.setName("Educational");
 
-//        genreList.add(simulation);
-//        genreList.add(educational);
         genre_repo.save(simulation);
         genre_repo.save(educational);
 
@@ -239,10 +223,6 @@ public class GameStudioApplication implements CommandLineRunner {
         codeQuestScreenshot.setDescription("Image of code and a cute plush toy.");
         codeQuestScreenshot.setStudio(studio2);
 
-//        screenshotList.add(marketScreenshot);
-//        screenshotList.add(gardenScreenshot);
-//        screenshotList.add(codeQuestScreenshot);
-
         screenshot_repo.save(marketScreenshot);
         screenshot_repo.save(gardenScreenshot);
         screenshot_repo.save(codeQuestScreenshot);
@@ -253,16 +233,13 @@ public class GameStudioApplication implements CommandLineRunner {
         award3.setYear(2026);
         award3.setStudio(studio2);
 
-//        awardList.add(award3);
         award_repo.save(award3);
-
 
         //Creating another Studio
         StudioProfile profile3 = new StudioProfile();
         profile3.setBio("Creating atmospheric games based on exploration, mystery, and storytelling.");
         profile3.setSocialMediaHandle("@moonbeaminteractive");
         profile3.setWebsite("http://moonbeaminteractive.fakewebsite.com");
-//        studioprofileList.add(profile3);
 
         Studio studio3 = new Studio();
         studio3.setName("Moonbeam Interactive");
@@ -276,9 +253,6 @@ public class GameStudioApplication implements CommandLineRunner {
 
         Genre narrative = new Genre();
         narrative.setName("Narrative");
-
-//        genreList.add(narrative);
-//        genreList.add(puzzle);
 
         genre_repo.save(puzzle);
         genre_repo.save(narrative);
@@ -358,9 +332,6 @@ public class GameStudioApplication implements CommandLineRunner {
         motobearScreenshot.setDescription("Teddy bear in a car.");
         motobearScreenshot.setStudio(studio3);
 
-//        screenshotList.add(clockworkScreenshot);
-//        screenshotList.add(motobearScreenshot);
-
         screenshot_repo.save(clockworkScreenshot);
         screenshot_repo.save(motobearScreenshot);
 
@@ -369,24 +340,6 @@ public class GameStudioApplication implements CommandLineRunner {
         award4.setTitle("Best Narrative Adventure");
         award4.setYear(2026);
         award4.setStudio(studio3);
-//        awardList.add(award4);
         award_repo.save(award4);
-
-        //Additional code for ArrayLists
-        sillyChess.setReviews(new ArrayList<>(List.of(review1)));
-        funkyAdventure.setReviews(new ArrayList<>(List.of(review2)));
-        marketManager.setReviews(new ArrayList<>(List.of(review3)));
-        magicGarden.setReviews(new ArrayList<>(List.of(review4)));
-        codeQuest.setReviews(new ArrayList<>(List.of(review5)));
-        clockworkMaze.setReviews(new ArrayList<>(List.of(review6)));
-        motoBear.setReviews(new ArrayList<>(Arrays.asList(review7, review8)));
-
-        studio.setScreenshots(new ArrayList<>(Arrays.asList(sillyChessScreenshot, funkyAdventureScreenshot)));
-        studio2.setScreenshots(new ArrayList<>(Arrays.asList(marketScreenshot, gardenScreenshot, codeQuestScreenshot)));
-        studio3.setScreenshots(new ArrayList<>(Arrays.asList(clockworkScreenshot, motobearScreenshot)));
-
-        studio.setAwards(new ArrayList<>(Arrays.asList(award1, award2)));
-        studio2.setAwards(new ArrayList<>(List.of(award3)));
-        studio3.setAwards(new ArrayList<>(List.of(award4)));
     }
 }

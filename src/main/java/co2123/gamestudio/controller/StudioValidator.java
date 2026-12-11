@@ -1,6 +1,5 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.Studio;
 import co2123.gamestudio.repository.StudioRepository;
 import org.springframework.validation.Errors;
@@ -31,17 +30,8 @@ public class StudioValidator implements Validator {
             errors.rejectValue("specialism", "", "Specialism must be 50 characters or fewer.");
         }
 
-//        for(Studio a : studio_repo.findAll()){
-//            if(a.getName().equals(studio.getName())){
-//                errors.rejectValue("name", "", "Studio name already exists.");
-//            }
-//        }
-
         if (studio_repo.findByName(studio.getName()).isPresent()) {
             errors.rejectValue("name", "", "Studio name already exists.");
         }
-
-
-
     }
 }

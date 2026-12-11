@@ -1,6 +1,5 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.*;
 import co2123.gamestudio.repository.AwardRepository;
 import co2123.gamestudio.repository.ReviewRepository;
@@ -31,6 +30,10 @@ public class DeleteController {
     public String deleteStudio(@RequestParam("id") Integer id) {
         Optional<Studio> foundStudio = studio_repo.findById(id);
         if(foundStudio.isPresent()){
+            for (Screenshot screenshot : foundStudio.get().getScreenshots()) {
+                screenshot.setStudio(null);
+                screenshot_repo.save(screenshot);
+            }
             studio_repo.delete(foundStudio.get());
         }
         return "redirect:/admin";

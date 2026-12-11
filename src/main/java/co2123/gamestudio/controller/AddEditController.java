@@ -1,6 +1,5 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.*;
 import co2123.gamestudio.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,8 +8,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
-import javax.swing.text.html.Option;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -89,14 +86,18 @@ public class AddEditController {
         }
 
         if(foundStudio.get().getProfile() == null){
-            foundStudio.get().setProfile(profile);
-            studio_repo.save(foundStudio.get());
+            StudioProfile new_profile = new StudioProfile();
+            new_profile.setBio(profile.getBio());
+            new_profile.setWebsite(profile.getWebsite());
+            new_profile.setSocialMediaHandle(profile.getSocialMediaHandle());
+            foundStudio.get().setProfile(new_profile);
         } else {
             foundStudio.get().getProfile().setBio(profile.getBio());
             foundStudio.get().getProfile().setSocialMediaHandle(profile.getSocialMediaHandle());
             foundStudio.get().getProfile().setWebsite(profile.getWebsite());
-            studio_repo.save(foundStudio.get());
         }
+
+        studio_repo.save(foundStudio.get());
 
         model.addAttribute("studio", foundStudio.get());
         return "redirect:/studio?id=" + foundStudio.get().getId();

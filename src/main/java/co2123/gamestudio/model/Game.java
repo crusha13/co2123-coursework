@@ -19,7 +19,7 @@ public class Game {
     private Studio studio;
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL)
     private List<Review> reviews;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Genre> genres;
 
     public int getId() {
