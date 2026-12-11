@@ -14,7 +14,7 @@ public class Studio {
     private String headquarters;
     private String specialism;
 
-    @OneToMany(mappedBy = "studio")
+    @OneToMany(mappedBy = "studio", cascade = CascadeType.ALL)
     private List<Game> games;
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn

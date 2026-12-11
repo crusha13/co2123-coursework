@@ -59,7 +59,7 @@ public class AdminController {
             return "redirect:/admin";
         }
 
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", foundStudio.get());
         return "studioSummary";
     }
 

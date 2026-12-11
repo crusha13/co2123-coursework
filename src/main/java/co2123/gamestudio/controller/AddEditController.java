@@ -2,6 +2,9 @@ package co2123.gamestudio.controller;
 
 import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.*;
+import co2123.gamestudio.repository.AwardRepository;
+import co2123.gamestudio.repository.GenreRepository;
+import co2123.gamestudio.repository.ScreenshotRepository;
 import co2123.gamestudio.repository.StudioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -21,6 +24,15 @@ public class AddEditController {
     @Autowired
     private StudioRepository studio_repo;
 
+    @Autowired
+    private AwardRepository award_repo;
+
+    @Autowired
+    private ScreenshotRepository screenshot_repo;
+
+    @Autowired
+    private GenreRepository genre_repo;
+
     @RequestMapping("editStudio")
     public String editStudioForm(@RequestParam Integer id, Model model) {
         Optional<Studio> foundStudio =  studio_repo.findById(id);
@@ -28,7 +40,7 @@ public class AddEditController {
         if(foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", foundStudio.get());
         return "forms/editStudio";
     }
 
@@ -45,8 +57,9 @@ public class AddEditController {
         foundStudio.get().setSpecialism(studio.getSpecialism());
 
         studio_repo.save(foundStudio.get());
-        model.addAttribute("studio", foundStudio);
-        return "redirect:/studio?id=" + id;
+
+        model.addAttribute("studio", foundStudio.get());
+        return "redirect:/studio?id=" + foundStudio.get().getId();
     }
 
 
@@ -64,7 +77,7 @@ public class AddEditController {
         } else {
             model.addAttribute("profile", profile);
         }
-        model.addAttribute("studio", id);
+        model.addAttribute("studio", foundStudio.get().getId());
         return "forms/editStudioProfile";
     }
 
@@ -83,10 +96,11 @@ public class AddEditController {
             foundStudio.get().getProfile().setBio(profile.getBio());
             foundStudio.get().getProfile().setSocialMediaHandle(profile.getSocialMediaHandle());
             foundStudio.get().getProfile().setWebsite(profile.getWebsite());
+            studio_repo.save(foundStudio.get());
         }
 
-        model.addAttribute("studio", foundStudio);
-        return "redirect:/studio?id=" + id;
+        model.addAttribute("studio", foundStudio.get());
+        return "redirect:/studio?id=" + foundStudio.get().getId();
     }
 
 
@@ -178,69 +192,57 @@ public class AddEditController {
 //        return "redirect:/studio?id=" + studioid;
 //    }
 
-//    @RequestMapping("newScreenshot")
-//    public String newScreenshot(@RequestParam Integer studioid, Model model) {
-//        Studio foundStudio = findStudio(studioid);
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        model.addAttribute("studio", foundStudio);
-//        model.addAttribute("screenshot", new Screenshot());
-//        return "forms/newScreenshot";
-//    }
+    @RequestMapping("newScreenshot")
+    public String newScreenshot(@RequestParam Integer studioid, Model model) {
+        Optional<Studio> foundStudio = studio_repo.findById(studioid);
+       if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
 
-//    @RequestMapping("addScreenshot")
-//    public String addScreenshot(@RequestParam Integer studioid, @ModelAttribute Screenshot screenshot, Model model) {
-//        Studio foundStudio = findStudio(studioid);
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        screenshot.setStudio(foundStudio);
-//        screenshot.setId(GameStudioApplication.screenshotList.size()+1);
-//        GameStudioApplication.screenshotList.add(screenshot);
-//
-//        if(foundStudio.getScreenshots() == null || foundStudio.getScreenshots().isEmpty()){
-//            foundStudio.setScreenshots(new ArrayList<>());
-//        }
-//        foundStudio.getScreenshots().add(screenshot);
-//
-//        model.addAttribute("studio", foundStudio);
-//        return "redirect:/studio?id=" + studioid;
-//    }
+        model.addAttribute("studio", foundStudio.get());
+        model.addAttribute("screenshot", new Screenshot());
+        return "forms/newScreenshot";
+    }
 
-//    @RequestMapping("newAward")
-//    public String newAward(@RequestParam Integer studioid, Model model) {
-//        Studio foundStudio = findStudio(studioid);
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        model.addAttribute("studio", foundStudio);
-//        model.addAttribute("award", new Award());
-//        return "forms/newAward";
-//    }
+    @RequestMapping("addScreenshot")
+    public String addScreenshot(@RequestParam Integer studioid, @ModelAttribute Screenshot screenshot, Model model) {
+        Optional<Studio> foundStudio = studio_repo.findById(studioid);
+        if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
 
-//    @RequestMapping("addAward")
-//    public String addAward(@RequestParam Integer studioid, @ModelAttribute Award award, Model model) {
-//        Studio foundStudio = findStudio(studioid);
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        award.setStudio(foundStudio);
-//        award.setId(GameStudioApplication.awardList.size()+1);
-//        GameStudioApplication.awardList.add(award);
-//
-//        if(foundStudio.getAwards() == null || foundStudio.getAwards().isEmpty()){
-//            foundStudio.setAwards(new ArrayList<>());
-//        }
-//        foundStudio.getAwards().add(award);
-//
-//        model.addAttribute("studio", foundStudio);
-//        return "redirect:/studio?id=" + studioid;
-//    }
+        screenshot.setStudio(foundStudio.get());
+        screenshot_repo.save(screenshot);
+
+        model.addAttribute("studio", foundStudio.get());
+        return "redirect:/studio?id=" + studioid;
+    }
+
+    @RequestMapping("newAward")
+    public String newAward(@RequestParam Integer studioid, Model model) {
+        Optional<Studio> foundStudio = studio_repo.findById(studioid);
+        if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        model.addAttribute("studio", foundStudio.get());
+        model.addAttribute("award", new Award());
+        return "forms/newAward";
+    }
+
+    @RequestMapping("addAward")
+    public String addAward(@RequestParam Integer studioid, @ModelAttribute Award award, Model model) {
+        Optional<Studio> foundStudio = studio_repo.findById(studioid);
+        if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        award.setStudio(foundStudio.get());
+        award_repo.save(award);
+
+        model.addAttribute("studio", foundStudio.get());
+        return "redirect:/studio?id=" + studioid;
+    }
 
 
 
@@ -357,88 +359,66 @@ public class AddEditController {
 //        return "redirect:/studio?id=" + studioId;
 //    }
 
-//    @RequestMapping("editScreenshot")
-//    public String editScreenshot(@RequestParam Integer screenshotId, Model model) {
-//        Screenshot foundScreenshot = null;
-//        for(Screenshot p : GameStudioApplication.screenshotList){
-//            if(p.getId() == screenshotId){
-//                foundScreenshot = p;
-//            }
-//        }
-//
-//        if (foundScreenshot == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        model.addAttribute("screenshot", foundScreenshot);
-//        return "forms/editScreenshot";
-//    }
-//
-//    @RequestMapping("editedScreenshot")
-//    public String editedScreenshot(@RequestParam Integer screenshotId, @ModelAttribute Screenshot screenshot, Model model) {
-//        Screenshot foundScreenshot = null;
-//        for(Screenshot p : GameStudioApplication.screenshotList){
-//            if(p.getId() == screenshotId){
-//                foundScreenshot = p;
-//            }
-//        }
-//
-//        if (foundScreenshot == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        foundScreenshot.setDescription(screenshot.getDescription());
-//        foundScreenshot.setImageUrl(screenshot.getImageUrl());
-//
-//        Studio foundStudio = findStudio(foundScreenshot.getStudio().getId());
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        model.addAttribute("studio", foundStudio);
-//        return "redirect:/studio?id=" + foundStudio.getId();
-//    }
+    @RequestMapping("editScreenshot")
+    public String editScreenshot(@RequestParam Integer screenshotId, Model model) {
+        Optional<Screenshot> foundScreenshot = screenshot_repo.findById(screenshotId);
 
-//    @RequestMapping("editAward")
-//    public String editAward(@RequestParam Integer awardId, Model model) {
-//        Award foundAward = null;
-//        for(Award a : GameStudioApplication.awardList){
-//            if(a.getId() == awardId){
-//                foundAward = a;
-//            }
-//        }
+        if (foundScreenshot.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        model.addAttribute("screenshot", foundScreenshot.get());
+        return "forms/editScreenshot";
+    }
 //
-//        if (foundAward == null) {
+    @RequestMapping("editedScreenshot")
+    public String editedScreenshot(@RequestParam Integer screenshotId, @ModelAttribute Screenshot screenshot, Model model) {
+        Optional<Screenshot> foundScreenshot = screenshot_repo.findById(screenshotId);
+
+        if (foundScreenshot.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        foundScreenshot.get().setDescription(screenshot.getDescription());
+        foundScreenshot.get().setImageUrl(screenshot.getImageUrl());
+
+        screenshot_repo.save(foundScreenshot.get());
+//        Optional<Studio> foundStudio = studio_repo.findById(foundScreenshot.get().getStudio().getId());
+//        if (foundStudio.isEmpty()) {
 //            return "redirect:/admin";
 //        }
+
+        model.addAttribute("studio", foundScreenshot.get().getStudio());
+        return "redirect:/studio?id=" + foundScreenshot.get().getStudio().getId();
+    }
+
+    @RequestMapping("editAward")
+    public String editAward(@RequestParam Integer awardId, Model model) {
+        Optional<Award> foundAward = award_repo.findById(awardId);
+
+        if (foundAward.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        model.addAttribute("award", foundAward.get());
+        return "forms/editAward";
+    }
 //
-//        model.addAttribute("award", foundAward);
-//        return "forms/editAward";
-//    }
-//
-//    @RequestMapping("editedAward")
-//    public String editedAward(@RequestParam Integer awardId, @ModelAttribute Award award, Model model) {
-//        Award foundAward = null;
-//        for(Award a : GameStudioApplication.awardList){
-//            if(a.getId() == awardId){
-//                foundAward = a;
-//            }
-//        }
-//
-//        if (foundAward == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        foundAward.setTitle(award.getTitle());
-//        foundAward.setYear(award.getYear());
-//
-//        Studio foundStudio = findStudio(foundAward.getStudio().getId());
-//        if (foundStudio == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        model.addAttribute("studio", foundStudio);
-//        return "redirect:/studio?id=" + foundStudio.getId();
-//    }
+    @RequestMapping("editedAward")
+    public String editedAward(@RequestParam Integer awardId, @ModelAttribute Award award, Model model) {
+        Optional<Award> foundAward = award_repo.findById(awardId);
+
+        if (foundAward.isEmpty()) {
+            return "redirect:/admin";
+        }
+
+        foundAward.get().setTitle(award.getTitle());
+        foundAward.get().setYear(award.getYear());
+
+        award_repo.save(foundAward.get());
+
+        model.addAttribute("studio", foundAward.get().getStudio());
+        return "redirect:/studio?id=" + foundAward.get().getStudio().getId();
+    }
 
 }
