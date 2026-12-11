@@ -2,117 +2,120 @@ package co2123.gamestudio.controller;
 
 import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.*;
+import co2123.gamestudio.repository.AwardRepository;
+import co2123.gamestudio.repository.ReviewRepository;
+import co2123.gamestudio.repository.ScreenshotRepository;
+import co2123.gamestudio.repository.StudioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Optional;
+
 @Controller
 public class DeleteController {
+    @Autowired
+    private StudioRepository studio_repo;
 
+    @Autowired
+    private ReviewRepository review_repo;
 
-//    @RequestMapping("/deleteStudio")
-//    public String deleteStudio(@RequestParam("id") Integer id) {
-//        Studio foundStudio = AddEditController.findStudio(id);
-//        if(foundStudio != null){
-//            GameStudioApplication.studioList.remove(foundStudio);
-//        }
-//        return "redirect:/admin";
-//    }
+    @Autowired
+    private ScreenshotRepository screenshot_repo;
 
-//    @RequestMapping("/deleteGame")
-//    public String deleteGame(@RequestParam Integer studioid, @RequestParam Integer gameid) {
-//        Studio foundStudio = AddEditController.findStudio(studioid);
-//        if (foundStudio==null) {
-//            return "redirect:/admin";
-//        }
-//
-//        Game foundGame = null;
-//        for (Game d : foundStudio.getGames()) {
-//            if (d.getId() == gameid) {
-//                foundGame = d;
-//                break;
-//            }
-//        }
-//
-//        if (foundGame == null) {
-//            return "redirect:/admin";
-//        }
-//
-//        foundStudio.getGames().remove(foundGame);
-//        GameStudioApplication.gameList.remove(foundGame);
-//
-//        return "redirect:/studio?id=" + studioid;
-//    }
+    @Autowired
+    private AwardRepository award_repo;
 
-//    @RequestMapping("/deleteReview")
-//    public String deleteReview(@RequestParam Integer studioId, @RequestParam Integer reviewId) {
-//        Review foundReview = null;
-//        for(Review r : GameStudioApplication.reviewList){
-//            if(r.getId() == reviewId){
-//                foundReview = r;
-//            }
-//        }
-//        if(foundReview != null){
-//            GameStudioApplication.reviewList.remove(foundReview);
-//        }
-//
-//        Studio foundStudio = AddEditController.findStudio(studioId);
-//        if(foundStudio == null){
-//            return "redirect:/admin";
-//        }
-//
-//        for(Game d : foundStudio.getGames()){
-//            if(d.getReviews().contains(foundReview)){
-//                d.getReviews().remove(foundReview);
-//                break;
-//            }
-//        }
-//
-//        return "redirect:/studio?id=" + studioId;
-//    }
+    @RequestMapping("/deleteStudio")
+    public String deleteStudio(@RequestParam("id") Integer id) {
+        Optional<Studio> foundStudio = studio_repo.findById(id);
+        if(foundStudio.isPresent()){
+            studio_repo.delete(foundStudio.get());
+        }
+        return "redirect:/admin";
+    }
 
-//    @RequestMapping("/deleteScreenshot")
-//    public String deleteScreenshot(@RequestParam Integer screenshotId) {
-//        Screenshot foundScreenshot = null;
-//        for(Screenshot p : GameStudioApplication.screenshotList){
-//            if(p.getId() == screenshotId){
-//                foundScreenshot = p;
-//            }
-//        }
-//        if(foundScreenshot != null){
-//            GameStudioApplication.screenshotList.remove(foundScreenshot);
-//        } else {
-//            return "redirect:/admin";
-//        }
-//
-//        Studio foundStudio = AddEditController.findStudio(foundScreenshot.getStudio().getId());
-//        if(foundStudio == null){
-//            return "redirect:/admin";
-//        }
-//        foundStudio.getScreenshots().remove(foundScreenshot);
-//        return "redirect:/studio?id=" + foundStudio.getId();
-//    }
+    @RequestMapping("/deleteGame")
+    public String deleteGame(@RequestParam Integer studioid, @RequestParam Integer gameid) {
+        Optional<Studio> foundStudio = studio_repo.findById(studioid);
+        if (foundStudio.isEmpty()) {
+            return "redirect:/admin";
+        }
 
-//    @RequestMapping("/deleteAward")
-//    public String deleteAward(@RequestParam Integer awardId) {
-//        Award foundAward = null;
-//        for(Award a : GameStudioApplication.awardList){
-//            if(a.getId() == awardId){
-//                foundAward = a;
-//            }
-//        }
-//        if(foundAward != null){
-//            GameStudioApplication.awardList.remove(foundAward);
-//        } else {
-//            return "redirect:/admin";
-//        }
-//
-//        Studio foundStudio = AddEditController.findStudio(foundAward.getStudio().getId());
-//        if(foundStudio == null){
-//            return "redirect:/admin";
-//        }
-//        foundStudio.getAwards().remove(foundAward);
-//        return "redirect:/studio?id=" + foundStudio.getId();
-//    }
+        Game foundGame = null;
+        for (Game d : foundStudio.get().getGames()) {
+            if (d.getId() == gameid) {
+                foundGame = d;
+                break;
+            }
+        }
+
+        if (foundGame == null) {
+            return "redirect:/admin";
+        }
+
+        foundStudio.get().getGames().remove(foundGame);
+        studio_repo.save(foundStudio.get());
+
+        return "redirect:/studio?id=" + foundStudio.get().getId();
+    }
+
+    @RequestMapping("/deleteReview")
+    public String deleteReview(@RequestParam Integer studioId, @RequestParam Integer reviewId) {
+        Optional<Review> foundReview = review_repo.findById(reviewId);
+
+        if(foundReview.isPresent()){
+            review_repo.delete(foundReview.get());
+        }
+
+        Optional<Studio> foundStudio = studio_repo.findById(studioId);
+        if(foundStudio.isEmpty()){
+            return "redirect:/admin";
+        }
+
+        for(Game d : foundStudio.get().getGames()){
+            if(d.getReviews().contains(foundReview.get())){
+                d.getReviews().remove(foundReview.get());
+                break;
+            }
+        }
+
+        return "redirect:/studio?id=" + foundStudio.get().getId();
+    }
+
+    @RequestMapping("/deleteScreenshot")
+    public String deleteScreenshot(@RequestParam Integer screenshotId) {
+        Optional<Screenshot> foundScreenshot = screenshot_repo.findById(screenshotId);
+
+        if(foundScreenshot.isPresent()){
+            screenshot_repo.delete(foundScreenshot.get());
+        } else {
+            return "redirect:/admin";
+        }
+
+        Studio foundStudio = foundScreenshot.get().getStudio();
+        if(foundStudio == null){
+            return "redirect:/admin";
+        }
+        return "redirect:/studio?id=" + foundStudio.getId();
+    }
+
+    @RequestMapping("/deleteAward")
+    public String deleteAward(@RequestParam Integer awardId) {
+        Optional<Award> foundAward = award_repo.findById(awardId);
+
+        if(foundAward.isPresent()){
+            award_repo.delete(foundAward.get());
+        } else {
+            return "redirect:/admin";
+        }
+
+        Studio foundStudio = foundAward.get().getStudio();
+        if(foundStudio == null){
+            return "redirect:/admin";
+        }
+        return "redirect:/studio?id=" + foundStudio.getId();
+    }
 
 }

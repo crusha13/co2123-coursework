@@ -14,14 +14,14 @@ public class Studio {
     private String headquarters;
     private String specialism;
 
-    @OneToMany(mappedBy = "studio", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "studio", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Game> games;
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn
     private StudioProfile profile;
     @OneToMany(mappedBy = "studio")
     private List<Screenshot> screenshots;
-    @OneToMany(mappedBy = "studio")
+    @OneToMany(mappedBy = "studio", cascade = CascadeType.REMOVE)
     private List<Award> awards;
 
     public int getId() {
