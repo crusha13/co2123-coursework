@@ -19,7 +19,7 @@ public class Game {
     private Studio studio;
     @OneToMany(mappedBy = "game")
     private List<Review> reviews;
-    @ManyToMany(mappedBy = "games")
+    @ManyToMany
     private List<Genre> genres;
 
     public int getId() {

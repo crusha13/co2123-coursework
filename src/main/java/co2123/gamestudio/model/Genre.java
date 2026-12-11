@@ -11,10 +11,7 @@ public class Genre {
     private int id;
     private String name;
 
-    @ManyToMany
-    @JoinTable(
-            name = "game_genres"
-    )
+    @ManyToMany (mappedBy = "genres")
     private List<Game> games;
 
     public int getId() {
