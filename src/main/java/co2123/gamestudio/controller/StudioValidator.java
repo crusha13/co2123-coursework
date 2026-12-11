@@ -31,10 +31,14 @@ public class StudioValidator implements Validator {
             errors.rejectValue("specialism", "", "Specialism must be 50 characters or fewer.");
         }
 
-        for(Studio a : studio_repo.findAll()){
-            if(a.getName().equals(studio.getName())){
-                errors.rejectValue("name", "", "Studio name already exists.");
-            }
+//        for(Studio a : studio_repo.findAll()){
+//            if(a.getName().equals(studio.getName())){
+//                errors.rejectValue("name", "", "Studio name already exists.");
+//            }
+//        }
+
+        if (studio_repo.findByName(studio.getName()).isPresent()) {
+            errors.rejectValue("name", "", "Studio name already exists.");
         }
 
 
